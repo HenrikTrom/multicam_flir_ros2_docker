@@ -76,6 +76,29 @@ dependencies; workspace sources are read from the bind mount at startup.
 in foreground mode, `docker compose stop`, or `docker compose down`. Compose
 sends SIGINT and allows up to 30 seconds for camera cleanup.
 
+While the launch is running, control acquisition for all selected cameras with
+the `/camera/start_stop` service (`std_srvs/srv/SetBool`):
+
+```bash
+# Stop acquisition and release the cameras.
+docker compose exec ros2-flir-multicam /entrypoint.sh \
+  ros2 service call /camera/start_stop std_srvs/srv/SetBool '{data: false}'
+
+# Start acquisition again.
+docker compose exec ros2-flir-multicam /entrypoint.sh \
+  ros2 service call /camera/start_stop std_srvs/srv/SetBool '{data: true}'
+```
+
+Streaming starts automatically at launch. The controller unloads the camera
+components on stop and reloads them with the original configuration on start,
+resetting timestamp synchronization. Camera image, info, and metadata publishers
+are absent while stopped; the container and control service remain available.
+Repeated start or stop requests succeed without repeating the operation.
+Responses report `success` and a descriptive `message`; startup/load failures can
+be retried with `data: true`. The same service controls single-camera and
+unsynchronized launches. A successful start confirms component loading; use
+`check_cameras` below to verify that images are arriving from the hardware.
+
 To rebuild after editing workspace sources, run
 `docker compose restart ros2-flir-multicam`. After changing the Dockerfile or
 image scripts, run `docker compose up -d` to rebuild the image and recreate the

@@ -6,7 +6,7 @@
   "binning_vertical": 2,
   "pixel_format": "RGB8",
   "master_serial": "20174578",
-  "master_line": "Line3",
+  "master_line": "Line2",
   "slave_line": "Line3",
   "save_dir": "/home/docker/workspace/data/recordings",
   "codec": "hevc_nvenc",

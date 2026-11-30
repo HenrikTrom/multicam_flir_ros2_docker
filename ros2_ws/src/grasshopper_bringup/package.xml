@@ -12,7 +12,10 @@
   <exec_depend>spinnaker_camera_driver</exec_depend>
   <exec_depend>spinnaker_synchronized_camera_driver</exec_depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>composition_interfaces</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>flir_camera_msgs</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

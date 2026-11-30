@@ -7,8 +7,8 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import ComposableNodeContainer
-from launch_ros.descriptions import ComposableNode
+from launch_ros.actions import ComposableNodeContainer, Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def launch_setup(context):
@@ -97,27 +97,30 @@ def launch_setup(context):
                     'trigger_activation': 'RisingEdge',
                     'trigger_overlap': 'ReadOut',
                 })
-        nodes.append(ComposableNode(
-            package='spinnaker_camera_driver',
-            plugin='spinnaker_camera_driver::CameraDriver',
-            name=f'camera_{serial}',
-            namespace='grasshopper',
-            parameters=[params],
-            extra_arguments=[{'use_intra_process_comms': True}],
-        ))
+        nodes.append({
+            'package': 'spinnaker_camera_driver',
+            'plugin': 'spinnaker_camera_driver::CameraDriver',
+            'name': f'camera_{serial}',
+            'namespace': '/grasshopper',
+            'parameters': params,
+        })
         rig_parameters.update({f'camera_{serial}.{key}': value for key, value in params.items()})
     if synchronized and not serial_filter:
-        nodes = [ComposableNode(
-            package='spinnaker_synchronized_camera_driver',
-            plugin='spinnaker_synchronized_camera_driver::SynchronizedCameraDriver',
-            name='grasshopper',
-            parameters=[rig_parameters],
-            extra_arguments=[{'use_intra_process_comms': True}],
-        )]
+        nodes = [{
+            'package': 'spinnaker_synchronized_camera_driver',
+            'plugin': 'spinnaker_synchronized_camera_driver::SynchronizedCameraDriver',
+            'name': 'grasshopper',
+            'namespace': '/',
+            'parameters': rig_parameters,
+        }]
     return [ComposableNodeContainer(
         name='grasshopper_container', namespace='',
         package='rclcpp_components', executable='component_container_mt',
-        composable_node_descriptions=nodes, output='screen',
+        output='screen',
+    ), Node(
+        package='grasshopper_bringup', executable='stream_controller',
+        name='camera_stream_controller', output='screen',
+        parameters=[{'components': ParameterValue(json.dumps(nodes), value_type=str)}],
     )]
 
 
